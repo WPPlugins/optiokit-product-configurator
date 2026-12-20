@@ -1,0 +1,230 @@
+{
+  "product": {
+    "kicker": "Configurator",
+    "name": "Halden Lounge Chair",
+    "basePrice": 1290,
+    "currency": "EUR",
+    "locale": "en-GB"
+  },
+  "i18n": {
+    "included": "Included",
+    "basePrice": "Base price",
+    "total": "Total",
+    "requestPrice": "Price on request",
+    "orderCta": "Review & order",
+    "submit": "Send order request",
+    "submitting": "Sending…",
+    "successTitle": "Thank you!",
+    "successBody": "Your configuration has been sent. We'll confirm the delivery date within one working day.",
+    "requiredField": "Please fill in this field.",
+    "invalidEmail": "Please enter a valid email address.",
+    "requiresNote": "Requires: {items}",
+    "submitError": "Something went wrong. Please try again.",
+    "priceHint": "incl. VAT, free delivery"
+  },
+  "preview": {
+    "type": "image",
+    "image": "{{assets}}img/chair-chalk.webp"
+  },
+  "steps": [
+    {
+      "id": "colour",
+      "label": "Colour",
+      "description": "Six bouclé colours. The picture changes with your choice.",
+      "groups": [
+        {
+          "id": "colour",
+          "label": "Colour",
+          "type": "swatch",
+          "caption": true,
+          "options": [
+            {
+              "id": "col-chalk",
+              "label": "Chalk",
+              "price": 0,
+              "swatch": "#E6DFCF",
+              "previewImage": "{{assets}}img/chair-chalk.webp",
+              "default": true
+            },
+            {
+              "id": "col-sand",
+              "label": "Sand",
+              "price": 0,
+              "swatch": "#D6BFA1",
+              "previewImage": "{{assets}}img/chair-sand.webp"
+            },
+            {
+              "id": "col-sage",
+              "label": "Sage",
+              "price": 0,
+              "swatch": "#ACAC90",
+              "previewImage": "{{assets}}img/chair-sage.webp"
+            },
+            {
+              "id": "col-terracotta",
+              "label": "Terracotta",
+              "price": 60,
+              "swatch": "#BF7455",
+              "previewImage": "{{assets}}img/chair-terracotta.webp"
+            },
+            {
+              "id": "col-petrol",
+              "label": "Petrol",
+              "price": 60,
+              "swatch": "#47636E",
+              "previewImage": "{{assets}}img/chair-petrol.webp"
+            },
+            {
+              "id": "col-graphite",
+              "label": "Graphite",
+              "price": 0,
+              "swatch": "#5F5C57",
+              "previewImage": "{{assets}}img/chair-graphite.webp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comfort",
+      "label": "Comfort",
+      "description": "The fabric you sit on and what's inside the seat.",
+      "groups": [
+        {
+          "id": "fabric",
+          "label": "Fabric",
+          "caption": true,
+          "options": [
+            {
+              "id": "fab-boucle",
+              "label": "Bouclé",
+              "description": "Soft looped wool blend, as pictured",
+              "price": 0,
+              "default": true
+            },
+            {
+              "id": "fab-velvet",
+              "label": "Velvet",
+              "description": "Heavy cotton velvet with a soft sheen",
+              "price": 120
+            },
+            {
+              "id": "fab-performance",
+              "label": "Performance weave",
+              "description": "Stain-resistant and pet-friendly, wipes clean with water",
+              "price": 90,
+              "excludes": [
+                "ext-protect"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "filling",
+          "label": "Seat filling",
+          "columns": 2,
+          "options": [
+            {
+              "id": "fill-foam",
+              "label": "Cold foam",
+              "description": "Firm, keeps its shape for years",
+              "price": 0,
+              "default": true
+            },
+            {
+              "id": "fill-down",
+              "label": "Feather & down",
+              "description": "Sink-in soft, needs plumping now and then",
+              "price": 190
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extras",
+      "label": "Extras",
+      "description": "Add what you need. Some extras depend on each other.",
+      "groups": [
+        {
+          "id": "extras",
+          "label": "Extras",
+          "multiple": true,
+          "options": [
+            {
+              "id": "ext-ottoman",
+              "label": "Matching ottoman",
+              "description": "Footstool in the same fabric and colour",
+              "price": 390
+            },
+            {
+              "id": "ext-storage",
+              "label": "Storage in the ottoman",
+              "description": "Lift-off lid with a lined compartment",
+              "price": 90,
+              "requires": [
+                "ext-ottoman"
+              ]
+            },
+            {
+              "id": "ext-protect",
+              "label": "Stain protection",
+              "description": "Fabric treatment against spills. Not needed with the performance weave",
+              "price": 59
+            },
+            {
+              "id": "ext-glides",
+              "label": "Felt floor glides",
+              "description": "Protect wooden floors",
+              "price": 0
+            },
+            {
+              "id": "ext-monogram",
+              "label": "Monogram embroidery",
+              "description": "Your initials on the back. Price depends on the design",
+              "price": 0,
+              "requestPrice": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "Summary",
+      "description": "Your chair at a glance. Send the order request and we'll confirm the delivery date.",
+      "type": "summary"
+    }
+  ],
+  "order": {
+    "submitLabel": "Send order request",
+    "fields": [
+      {
+        "id": "name",
+        "label": "Name",
+        "type": "text",
+        "required": true,
+        "autocomplete": "name"
+      },
+      {
+        "id": "email",
+        "label": "Email",
+        "type": "email",
+        "required": true,
+        "autocomplete": "email"
+      },
+      {
+        "id": "postcode",
+        "label": "Delivery postcode",
+        "type": "text",
+        "required": true,
+        "autocomplete": "postal-code"
+      },
+      {
+        "id": "message",
+        "label": "Message (optional)",
+        "type": "textarea"
+      }
+    ]
+  }
+}

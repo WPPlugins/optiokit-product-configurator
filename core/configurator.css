@@ -1,0 +1,622 @@
+/*!
+ * Product Configurator — core styles
+ * Platform-agnostic. Everything is scoped under .pcfg to survive
+ * WordPress themes and other host environments.
+ */
+
+.pcfg {
+  /* ---- Design tokens (override these to retheme) ---- */
+  --pcfg-bg: #141414;
+  --pcfg-stage-bg: #1b1b1b;
+  --pcfg-surface: #1e1e1e;
+  --pcfg-surface-hover: #292929;
+  --pcfg-text: #f5f5f4;
+  --pcfg-text-muted: #a3a3a3;
+  --pcfg-border: #2a2a2a;
+  --pcfg-border-strong: #3d3d3d;
+  --pcfg-accent: #fafafa;          /* primary CTA / check marks */
+  --pcfg-accent-contrast: #141414;
+  --pcfg-selected-border: #111111; /* border of chosen options */
+  --pcfg-selected-bg: #ffffff;     /* background of chosen options */
+  --pcfg-selected-text: #111111;   /* all text on chosen options */
+  --pcfg-focus: #60a5fa;
+  --pcfg-danger: #f87171;
+  --pcfg-radius: 5px;
+  --pcfg-radius-sm: 5px;
+  --pcfg-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --pcfg-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pcfg-summary-h: 72px;
+  /* height of a sticky header the site keeps at the top of the window: the
+     stage and the step bar stick just below it (e.g. 62px; 0 = no header) */
+  --pcfg-sticky-top: 0px;
+  /* options not chosen stay at full strength (1), so nobody takes them for
+     unavailable; lower it to fade them back. Options a rule blocks fade on
+     their own. */
+  --pcfg-unselected-opacity: 1;
+  --pcfg-stuck-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.22);   /* under the step bar while it sticks */
+
+  font-family: var(--pcfg-font);
+  color: var(--pcfg-text);
+  background: var(--pcfg-bg);
+  line-height: 1.5;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.pcfg *,
+.pcfg *::before,
+.pcfg *::after {
+  box-sizing: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+.pcfg button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.pcfg :focus-visible {
+  outline: 2px solid var(--pcfg-focus);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.pcfg__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(360px, 1fr);
+  min-height: 640px;
+}
+
+/* grid items default to min-width:auto, which lets intrinsically wide
+   children (inputs, nowrap prices) blow the track out past the container —
+   pin them so the layout stays inside its box at every width */
+.pcfg__layout > * { min-width: 0; }
+
+.pcfg__field input,
+.pcfg__field textarea { width: 100%; min-width: 0; }
+
+/* ---------------------------------------------------------------- stage */
+
+.pcfg__stage {
+  position: sticky;
+  top: var(--pcfg-sticky-top);
+  align-self: start;
+  height: min(calc(100vh - var(--pcfg-sticky-top)), 860px);
+  display: flex;
+  flex-direction: column;
+  background: var(--pcfg-stage-bg);
+  overflow: hidden;
+}
+
+.pcfg__stage-head {
+  padding: 40px 48px 0;
+}
+
+.pcfg__kicker {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pcfg-text-muted);
+  margin-bottom: 6px;
+}
+
+.pcfg__product-name {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pcfg__stage-canvas {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 48px 48px;
+  min-height: 0;
+}
+
+.pcfg__stage-canvas img,
+.pcfg__stage-canvas svg {
+  max-width: 100%;
+  max-height: 100%;
+  transition: opacity 300ms ease;
+}
+
+
+
+
+.pcfg__stage-caption {
+  padding: 0 48px 28px;
+  font-size: 14px;
+  color: var(--pcfg-text-muted);
+  min-height: 1.5em;
+}
+
+/* ---------------------------------------------------------------- panel */
+
+.pcfg__panel {
+  background: var(--pcfg-bg);
+  padding-bottom: calc(var(--pcfg-summary-h) + 24px);
+}
+
+.pcfg__steps-nav {
+  position: sticky;
+  top: var(--pcfg-sticky-top);
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+  padding: 16px 32px 12px;
+  background: color-mix(in srgb, var(--pcfg-bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--pcfg-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pcfg__steps-nav::-webkit-scrollbar { display: none; }
+
+/* once the bar sticks, a soft shadow along its bottom edge sets it off from
+   the options passing under it; clip-path cuts the shadow off at the bar's
+   sides and top, so only the bottom line shows */
+.pcfg__steps-nav {
+  transition: box-shadow 160ms ease;
+  clip-path: inset(0 0 -24px 0);
+}
+.pcfg__steps-nav.is-stuck {
+  box-shadow: var(--pcfg-stuck-shadow);
+}
+
+.pcfg__step-tab {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: var(--pcfg-radius);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pcfg-text-muted);
+  transition: color 200ms ease, background-color 200ms ease;
+  white-space: nowrap;
+}
+
+.pcfg__step-tab:hover { color: var(--pcfg-text); }
+
+.pcfg__step-tab.is-active {
+  background: var(--pcfg-accent);
+  color: var(--pcfg-accent-contrast);
+}
+
+.pcfg__sections {
+  padding: 8px 32px 40px;
+}
+
+.pcfg__section { padding-top: 28px; }
+
+/* inline per-section preview — mobile only (desktop uses the sticky stage) */
+.pcfg__section-preview { display: none; }
+/* the svg or image preview paints straight into it */
+.pcfg__section-preview > img,
+.pcfg__section-preview > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 38vh;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.pcfg__section + .pcfg__section {
+  margin-top: 28px;
+  border-top: 1px solid var(--pcfg-border);
+}
+
+.pcfg__section-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pcfg__section-desc {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--pcfg-text-muted);
+  max-width: 46ch;
+}
+
+.pcfg__group {
+  margin-top: 20px;
+  border: 1px solid var(--pcfg-border);
+  border-radius: var(--pcfg-radius);
+  padding: 16px 18px 18px;
+}
+
+.pcfg__group-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.pcfg__group-selected {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--pcfg-text-muted);
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------- swatches */
+
+.pcfg__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.pcfg__swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--pcfg-radius);
+  border: 1px solid var(--pcfg-border-strong);
+  position: relative;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.pcfg__swatch::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: calc(var(--pcfg-radius) + 4px);
+  border: 2px solid transparent;
+  transition: border-color 200ms ease;
+}
+
+.pcfg__swatch:hover { box-shadow: var(--pcfg-shadow); }
+
+.pcfg__swatch.is-selected::after { border-color: var(--pcfg-selected-border); border-width: 1px; }
+
+/* ---------------------------------------------------------------- option cards */
+
+.pcfg__cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.pcfg__cards--two { grid-template-columns: repeat(2, 1fr); }
+
+.pcfg__card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  padding: 16px 18px;
+  background: var(--pcfg-surface);
+  border: 1px solid transparent;
+  border-radius: var(--pcfg-radius);
+  transition: border-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+}
+
+.pcfg__card:hover {
+  border-color: var(--pcfg-border-strong);
+  background: var(--pcfg-surface-hover);
+}
+
+/* the chosen option: its own background, a 1px frame and one text colour
+   for everything on it, check mark included */
+.pcfg__card.is-selected,
+.pcfg__card.is-selected:hover {
+  --pcfg-text: var(--pcfg-selected-text);
+  --pcfg-text-muted: var(--pcfg-selected-text);
+  --pcfg-accent: var(--pcfg-selected-text);
+  --pcfg-accent-contrast: var(--pcfg-selected-bg);
+  color: var(--pcfg-selected-text);
+  background: var(--pcfg-selected-bg);
+  /* full border here too: the button reset above outranks .pcfg__card's own */
+  border: 1px solid var(--pcfg-selected-border);
+}
+
+/* optional fade for options not chosen (--pcfg-unselected-opacity, off by
+   default); one brightens on hover/focus while you're deciding */
+.pcfg__card:not(.is-selected):not(.is-disabled) {
+  opacity: var(--pcfg-unselected-opacity);
+}
+.pcfg__card:not(.is-selected):not(.is-disabled):hover,
+.pcfg__card:not(.is-selected):not(.is-disabled):focus-within {
+  opacity: 1;
+}
+.pcfg__card.is-selected { opacity: 1; }
+
+.pcfg__card.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.pcfg__card-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-width: 0;
+}
+
+.pcfg__card-title { flex: 1 1 auto; min-width: 0; }
+
+.pcfg__card-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.pcfg__card-title { font-size: 15px; font-weight: 600; }
+
+.pcfg__card-price {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pcfg-text-muted);
+  white-space: nowrap;
+}
+
+.pcfg__card-desc {
+  font-size: 13px;
+  color: var(--pcfg-text-muted);
+}
+
+.pcfg__card-note {
+  font-size: 12px;
+  color: var(--pcfg-danger);
+}
+
+.pcfg__card-check {
+  --size: 20px;
+  flex: 0 0 var(--size);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 1.5px solid var(--pcfg-border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 200ms ease, border-color 200ms ease;
+  align-self: center;
+}
+
+.pcfg__card--addon { flex-direction: row; align-items: center; gap: 14px; }
+
+.pcfg__card--addon .pcfg__card-check { order: -1; border-radius: var(--pcfg-radius); }
+
+
+.pcfg__card--addon .pcfg__card-body { flex: 1; min-width: 0; }
+
+.pcfg__card.is-selected .pcfg__card-check {
+  background: var(--pcfg-accent);
+  border-color: var(--pcfg-accent);
+}
+
+.pcfg__card-check svg {
+  width: 12px;
+  height: 12px;
+  stroke: var(--pcfg-accent-contrast);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.pcfg__card.is-selected .pcfg__card-check svg { opacity: 1; }
+
+/* ---------------------------------------------------------------- summary section */
+
+.pcfg__summary-list {
+  margin-top: 20px;
+  border: 1px solid var(--pcfg-border);
+  border-radius: var(--pcfg-radius);
+  background: var(--pcfg-surface);
+  overflow: hidden;
+}
+
+.pcfg__summary-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  font-size: 14px;
+}
+
+.pcfg__summary-item + .pcfg__summary-item {
+  border-top: 1px solid var(--pcfg-border);
+}
+
+.pcfg__summary-item dt { color: var(--pcfg-text-muted); }
+.pcfg__summary-item dd { text-align: right; font-weight: 500; }
+/* the three price totals, boxed off on their own for emphasis */
+.pcfg__totals {
+  margin-top: 12px;
+  border: 1.5px solid var(--pcfg-border-strong);
+  border-radius: var(--pcfg-radius);
+  background: var(--pcfg-surface-hover);
+  overflow: hidden;
+}
+.pcfg__totals .pcfg__summary-item + .pcfg__summary-item {
+  border-top: 1px solid var(--pcfg-border);
+}
+.pcfg__totals .pcfg__summary-item--total { background: transparent; }
+
+.pcfg__summary-item--sub {
+  font-size: 13px;
+  color: var(--pcfg-text-muted);
+}
+.pcfg__summary-item--sub dt { color: var(--pcfg-text-muted); }
+.pcfg__summary-item--total {
+  font-size: 16px;
+  font-weight: 700;
+  background: var(--pcfg-stage-bg);
+}
+.pcfg__summary-item--total dt { color: var(--pcfg-text); }
+
+
+/* ---------------------------------------------------------------- order form */
+
+.pcfg__form { margin-top: 24px; display: grid; gap: 14px; }
+
+.pcfg__field { display: grid; gap: 6px; }
+
+.pcfg__field label { font-size: 13px; font-weight: 600; }
+
+.pcfg__field input,
+.pcfg__field textarea {
+  font: inherit;
+  font-size: 15px;
+  color: var(--pcfg-text);
+  background: var(--pcfg-surface);
+  border: 1px solid var(--pcfg-border-strong);
+  border-radius: var(--pcfg-radius-sm);
+  padding: 12px 14px;
+  transition: border-color 200ms ease;
+}
+
+.pcfg__field input:focus,
+.pcfg__field textarea:focus {
+  border-color: var(--pcfg-accent);
+  outline: none;
+}
+
+.pcfg__field-error {
+  font-size: 12px;
+  color: var(--pcfg-danger);
+  display: none;
+}
+
+.pcfg__field.has-error input,
+.pcfg__field.has-error textarea { border-color: var(--pcfg-danger); }
+.pcfg__field.has-error .pcfg__field-error { display: block; }
+
+.pcfg__submit {
+  margin-top: 6px;
+  padding: 15px 24px;
+  border-radius: var(--pcfg-radius);
+  background: var(--pcfg-accent);
+  color: var(--pcfg-accent-contrast);
+  font-size: 16px;
+  font-weight: 600;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.pcfg__submit:hover { opacity: 0.88; }
+.pcfg__submit:disabled { opacity: 0.5; cursor: default; }
+
+.pcfg__form-status {
+  font-size: 14px;
+  min-height: 1.5em;
+}
+.pcfg__form-status.is-error { color: var(--pcfg-danger); }
+
+.pcfg__success {
+  margin-top: 24px;
+  padding: 32px 24px;
+  border-radius: var(--pcfg-radius);
+  background: var(--pcfg-surface);
+  border: 1px solid var(--pcfg-border);
+  text-align: center;
+}
+
+.pcfg__success h3 { font-size: 20px; margin-bottom: 6px; }
+.pcfg__success p { color: var(--pcfg-text-muted); font-size: 14px; }
+
+/* ---------------------------------------------------------------- price bar */
+
+.pcfg__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  margin-top: calc(-1 * var(--pcfg-summary-h));
+  height: var(--pcfg-summary-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 32px;
+  background: color-mix(in srgb, var(--pcfg-surface) 90%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--pcfg-border);
+}
+
+.pcfg__bar-price { display: flex; flex-direction: column; }
+
+.pcfg__bar-total {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pcfg__bar-hint { font-size: 12px; color: var(--pcfg-text-muted); }
+
+.pcfg__bar-cta {
+  padding: 12px 26px;
+  border-radius: var(--pcfg-radius);
+  background: var(--pcfg-accent);
+  color: var(--pcfg-accent-contrast);
+  font-size: 15px;
+  font-weight: 600;
+  transition: opacity 200ms ease;
+  white-space: nowrap;
+}
+
+.pcfg__bar-cta:hover { opacity: 0.88; }
+
+/* price change flash */
+@keyframes pcfg-price-pulse {
+  0% { transform: translateY(2px); opacity: 0.4; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.pcfg__bar-total.is-updated {
+  animation: pcfg-price-pulse 300ms ease;
+}
+
+/* ---------------------------------------------------------------- responsive */
+
+@media (max-width: 960px) {
+  .pcfg__layout { grid-template-columns: 1fr; }
+
+  /* the sticky stage gives way to an inline preview above each step:
+     the images sit in the flow and you scroll past them, each one
+     updating live with the current configuration */
+  .pcfg__stage { display: none; }
+
+  .pcfg__section-preview {
+    display: block;
+    margin-bottom: 18px;
+    padding: 10px 14px;
+    background: var(--pcfg-stage-bg);
+    border: 1px solid var(--pcfg-border);
+    border-radius: var(--pcfg-radius);
+  }
+
+  .pcfg__steps-nav { padding: 12px 20px 10px; }   /* stays sticky: one tap back to any step */
+  .pcfg__sections { padding: 4px 20px 32px; }
+  .pcfg__cards--two { grid-template-columns: 1fr; }
+  .pcfg__bar { padding: 0 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcfg *,
+  .pcfg *::before,
+  .pcfg *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* two-column cards are half the width, so title and price can collide on one
+   line — let the price drop under the title instead of overlapping it */
+.pcfg__cards--two .pcfg__card-row { flex-wrap: wrap; row-gap: 2px; }
+.pcfg__cards--two .pcfg__card-title { flex: 1 1 100%; }
